@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MABSA: Explainable Multimodal Aspect-Based Sentiment Analysis</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1b1f24; --muted:#59636e; --card:#f6f8fa; --line:#d0d7de; --accent:#1f6feb; --accent-fg:#ffffff; --good:#1a7f37; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --card:#161b22; --line:#30363d; --accent:#2f81f7; --accent-fg:#ffffff; --good:#3fb950; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Times New Roman", Times, serif; line-height:1.6; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 36px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); }
+  .btns { display:flex; flex-wrap:wrap; gap:12px; margin: 22px 0 6px; }
+  .btn { display:inline-block; padding:12px 20px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--fg); text-decoration:none; font-weight:700; font-size:1rem; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-fg); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:12px 0; }
+  ol, ul { padding-left: 22px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse: collapse; width:100%; margin: 10px 0; font-size: .98rem; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; }
+  th { background:var(--card); }
+  tr.best td { font-weight:700; color:var(--good); }
+  code { font-family: "Courier New", monospace; background:var(--card); padding:1px 5px; border-radius:4px; }
+  footer { margin-top:40px; color:var(--muted); font-size:.92rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="muted">ACE Engineering College | Department of Computer Science and Engineering | Major Project Stage-I</p>
+  <h1>MABSA: An Explainable Multimodal Framework for Aspect-Based Sentiment Analysis using Image-to-Text Conversion and Aspect-Oriented Filtration</h1>
+  <p>MABSA reads a review (text), an image, or both. It finds the aspects that people talk about, says <b>Positive, Neutral or Negative</b> for each aspect, and <b>explains why</b>, separately for the text and for the image.</p>
+
+  <div class="btns">
+    <a class="btn primary" href="https://colab.research.google.com/github/jeevana-049/MABSA/blob/main/MABSA_demo.ipynb" target="_blank" rel="noopener">Launch live demo (Colab)</a>
+    <a class="btn" href="https://github.com/jeevana-049/MABSA" target="_blank" rel="noopener">Source code (GitHub)</a>
+    <a class="btn" href="https://huggingface.co/jeevana-049/mabsa-model" target="_blank" rel="noopener">Trained models (Hugging Face)</a>
+  </div>
+
+  <h2>How to use the live demo</h2>
+  <ol>
+    <li>Click <b>Launch live demo</b>. The notebook opens in Google Colab.</li>
+    <li>Choose <b>Runtime</b>, <b>Change runtime type</b>, <b>T4 GPU</b>, then <b>Runtime</b>, <b>Run all</b>.</li>
+    <li>After 3 to 5 minutes a public link ending in <code>gradio.live</code> appears at the bottom. Open it.</li>
+    <li>Choose <b>Text only</b>, <b>Image only</b> or <b>Text + Image</b>, enter the review or upload the image, and press <b>Analyze</b>.</li>
+  </ol>
+  <p class="muted">The demo link works while the Colab page is open and expires after a few days. The first result can take a little while.</p>
+
+  <h2>Example</h2>
+  <div class="card">
+    <p><i>"Great camera, but the delivery was slow."</i></p>
+    <p>Camera: <b>Positive</b> &nbsp;|&nbsp; Delivery: <b>Negative</b></p>
+  </div>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Image-to-text:</b> BLIP writes a caption and EasyOCR reads the words inside the image.</li>
+    <li><b>Aspect extraction:</b> a trained RoBERTa model marks the aspects in the text.</li>
+    <li><b>Aspect-oriented filtration:</b> only the clause and the image text related to the aspect are kept.</li>
+    <li><b>Classification:</b> a fine-tuned RoBERTa model predicts the sentiment of each aspect.</li>
+    <li><b>Explanation:</b> words, the caption and OCR pieces are removed one at a time to see what the prediction relied on.</li>
+  </ol>
+
+  <h2>Results</h2>
+  <p>Official Twitter-2017 test set (1,234 samples). The two main rows are the mean of 3 runs with different random seeds.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Model</th><th>Input</th><th>Accuracy</th><th>Macro-F1</th></tr>
+    <tr><td>Pretrained sentiment model (no aspect)</td><td>Text</td><td>56.0%</td><td>52.8%</td></tr>
+    <tr><td>Fine-tuned transformer (aspect-aware)</td><td>Text + aspect</td><td>71.3 &plusmn; 0.4%</td><td>69.5 &plusmn; 0.2%</td></tr>
+    <tr><td>Multimodal, no filtering (single run)</td><td>Text + aspect + caption + OCR</td><td>71.1%</td><td>69.6%</td></tr>
+    <tr class="best"><td>MABSA (aspect-oriented filtration)</td><td>Text + aspect + caption + filtered OCR</td><td>72.0 &plusmn; 0.4%</td><td>70.6 &plusmn; 0.6%</td></tr>
+  </table>
+  </div>
+  <p>Aspect extraction (exact match F1): laptop reviews 88.7, restaurant reviews 90.8, Twitter-2017 91.5.</p>
+  <p class="muted">The gain from image information is small. The web demo also blends in a general sentiment model so that it can handle reviews on any topic; that blend is not part of the reported scores.</p>
+
+  <h2>Tools</h2>
+  <p>Python, Pandas, NumPy, OpenCV, Hugging Face Transformers, PyTorch, EasyOCR, scikit-learn, Gradio, Git and GitHub, VS Code, Google Colab.</p>
+
+  <footer>Supports Sustainable Development Goal 9: Industry, Innovation and Infrastructure.</footer>
+</div>
+</body>
+</html>
