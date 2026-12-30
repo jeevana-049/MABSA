@@ -26,6 +26,8 @@
   th { background:var(--card); }
   tr.best td { font-weight:700; color:var(--good); }
   code { font-family: "Courier New", monospace; background:var(--card); padding:1px 5px; border-radius:4px; }
+  .live { border:1px solid var(--line); background:var(--card); border-radius:10px; padding:14px 18px; margin:16px 0; }
+  .live .state { font-weight:700; }
   footer { margin-top:40px; color:var(--muted); font-size:.92rem; }
 </style>
 </head>
@@ -39,6 +41,11 @@
     <a class="btn primary" href="https://colab.research.google.com/github/jeevana-049/MABSA/blob/main/MABSA_demo.ipynb" target="_blank" rel="noopener">Launch live demo (Colab)</a>
     <a class="btn" href="https://github.com/jeevana-049/MABSA" target="_blank" rel="noopener">Source code (GitHub)</a>
     <a class="btn" href="https://huggingface.co/jeevana-049/mabsa-model" target="_blank" rel="noopener">Trained models (Hugging Face)</a>
+  </div>
+
+  <div class="live" id="live">
+    <div class="state" id="live-state"></div>
+    <div class="btns" id="live-btns" style="margin:10px 0 0;"></div>
   </div>
 
   <h2>How to use the live demo</h2>
@@ -84,5 +91,21 @@
 
   <footer>Supports Sustainable Development Goal 9: Industry, Innovation and Infrastructure.</footer>
 </div>
+<script>
+  // Paste the current gradio.live link between the quotes to turn on the direct app button.
+  // Leave it empty ("") when the demo is not running.
+  const LIVE_URL = "";
+  const st = document.getElementById("live-state");
+  const bt = document.getElementById("live-btns");
+  if (LIVE_URL) {
+    st.textContent = "The live app is online. It opens directly on the input screen.";
+    const a = document.createElement("a");
+    a.className = "btn primary"; a.href = LIVE_URL; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Open live app (direct link)";
+    bt.appendChild(a);
+  } else {
+    st.textContent = "The live app is offline right now. Use Launch live demo (Colab) above to start it.";
+  }
+</script>
 </body>
 </html>
